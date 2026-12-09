@@ -183,7 +183,7 @@ declare global {
 }
 let yt: YTPlayer | null = null;
 let ytReady = false;   // ตัวเล่นพร้อมรับคำสั่งแล้ว
-let wantPlay = false;  // แตะกล่องแล้ว รอเล่นเพลง
+let wantPlay = false;  // ผู้ใช้แตะหน้าจอแล้ว รอเล่นเพลง
 let ytPlaying = false;
 const tv = $("tv");
 $("tvTitle").textContent = "♪ " + CONFIG.music.title;
@@ -198,7 +198,8 @@ window.onYouTubeIframeAPIReady = () => {
       onReady: () => {
         ytReady = true;
         if (!soundOn) yt?.mute();
-        if (wantPlay) tryPlay();
+        tryPlay(); // ลองเล่นทันทีตั้งแต่หน้าแรก (เบราว์เซอร์ที่อนุญาตจะเล่นเลย)
+        if (wantPlay) setTimeout(askIfSilent, 3000);
       },
       onStateChange: (e: YTStateEvent) => {
         ytPlaying = e.data === 1;
@@ -219,13 +220,21 @@ function tryPlay(): void {
   if (soundOn) yt.unMute();
   yt.playVideo();
 }
-function startMusic(): void {
-  wantPlay = true;
-  tv.classList.add("on");
-  tryPlay(); // ถ้ายังโหลดไม่เสร็จ จะเล่นเองตอน onReady
-  // iPhone มักไม่ยอมให้เล่นเอง → โชว์ตัวเล่นให้แตะ ▶ เอง
-  setTimeout(() => { if (!ytPlaying) tv.classList.add("ask"); }, 3000);
+/** iPhone มักไม่ยอมให้เว็บเปิดเพลงเอง → ขยายตัวเล่นให้แตะ ▶ เอง */
+function askIfSilent(): void {
+  if (ytPlaying) return;
+  tv.classList.remove("mini");
+  tv.classList.add("ask");
 }
+/** เรียกตอนแตะหน้าจอครั้งแรก (ที่ไหนก็ได้) */
+function startMusic(): void {
+  if (ytPlaying || wantPlay) return;
+  wantPlay = true;
+  tryPlay(); // ถ้ายังโหลดไม่เสร็จ จะเล่นเองตอน onReady
+  if (ytReady) setTimeout(askIfSilent, 3000);
+}
+// เบราว์เซอร์ส่วนใหญ่ไม่ให้เปิดเสียงจนกว่าจะแตะหน้าจอ → แตะครั้งแรกที่ไหนก็ได้ = เริ่มเพลง
+document.addEventListener("pointerdown", startMusic, { capture: true, once: true });
 
 const muteBtn = $<HTMLButtonElement>("mute");
 muteBtn.onclick = () => {
