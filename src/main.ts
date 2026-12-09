@@ -278,7 +278,7 @@ gift.onclick = () => {
       burst(r.left + r.width / 2, r.top + r.height / 3, 24);
     },
   });
-  $("gameHint").textContent = `ลากนิ้วซ้าย-ขวา ช่วยแรคคูนเก็บหัวใจให้ครบ ${CONFIG.gameGoal} แต้ม (ดาวได้ 2 แต้ม)`;
+  $("gameHint").textContent = `แรคคูนอยากได้หัวใจ! เลื่อนนิ้วไปรับให้ได้ ${CONFIG.gameGoal} ดวงนะ (ดาวนับ 2)`;
   $("gameGo").onclick = () => { $("gameStart").classList.add("hidden"); game.start(); };
   $("gameNext").onclick = () => go("sGame2");
 }
@@ -295,7 +295,7 @@ gift.onclick = () => {
       burst(r.left + r.width / 2, r.top + r.height / 3, 24);
     },
   });
-  $("game2Hint").textContent = `แตะจอให้ออตเตอร์กระโดดหลบตุ๊กตาหิมะ แล้วเก็บปลาให้ครบ ${CONFIG.otterGameGoal} ตัว`;
+  $("game2Hint").textContent = `ออตเตอร์หิวปลาแล้ว~ แตะจอให้กระโดด เก็บปลามาให้ ${CONFIG.otterGameGoal} ตัวนะ`;
   $("game2Go").onclick = () => { $("game2Start").classList.add("hidden"); game.start(); };
   $("game2Next").onclick = () => { go("s2"); startDialog(); };
 }
