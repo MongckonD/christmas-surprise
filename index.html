@@ -96,8 +96,11 @@
   .hidden{display:none!important}
 
   /* มินิเกม */
-  #sGame{gap:12px}
-  #sGame .hint{max-width:340px;line-height:1.5;font-size:15px}
+  #sGame,#sGame2{gap:12px}
+  #sGame .hint,#sGame2 .hint{max-width:340px;line-height:1.5;font-size:15px}
+  #game2Cv{display:block;width:min(92vw,640px);aspect-ratio:160/96;touch-action:none;cursor:pointer;
+    box-shadow:0 -6px 0 var(--cream),0 6px 0 var(--cream),-6px 0 0 var(--cream),6px 0 0 var(--cream),0 14px 0 rgba(0,0,0,.3)}
+  #game2Score{color:var(--ink);text-shadow:2px 2px 0 #fff}
   .game-wrap{position:relative}
   #gameCv{display:block;height:min(62vh,540px);aspect-ratio:96/160;touch-action:none;cursor:grab;
     box-shadow:0 -6px 0 var(--cream),0 6px 0 var(--cream),-6px 0 0 var(--cream),6px 0 0 var(--cream),0 14px 0 rgba(0,0,0,.3)}
@@ -164,7 +167,7 @@
 
 <!-- มินิเกม: เก็บหัวใจ -->
 <section class="scene" id="sGame">
-  <h2>มินิเกม: เก็บหัวใจ</h2>
+  <h2>เกมของแรคคูน: เก็บหัวใจ</h2>
   <p class="hint" id="gameHint"></p>
   <div class="game-wrap">
     <canvas id="gameCv"></canvas>
@@ -173,6 +176,21 @@
     <div class="game-over hidden" id="gameWin">
       <p>เก่งมาก! 🎉<br>เก็บหัวใจครบแล้ว</p>
       <button class="pbtn" id="gameNext">ไปต่อ ▶</button>
+    </div>
+  </div>
+</section>
+
+<!-- มินิเกม 2: ออตเตอร์ไถลหิมะ -->
+<section class="scene game-scene" id="sGame2">
+  <h2>เกมของออตเตอร์: ไถลหิมะ</h2>
+  <p class="hint" id="game2Hint"></p>
+  <div class="game-wrap">
+    <canvas id="game2Cv"></canvas>
+    <div class="game-score" id="game2Score"></div>
+    <div class="game-over" id="game2Start"><button class="pbtn green" id="game2Go">เริ่มเล่น ▶</button></div>
+    <div class="game-over hidden" id="game2Win">
+      <p>สุดยอด! 🐟<br>เก็บปลาครบแล้ว</p>
+      <button class="pbtn" id="game2Next">ไปต่อ ▶</button>
     </div>
   </div>
 </section>

@@ -1,6 +1,7 @@
 import { ctx2d, paint, paintOtter, paintRaccoon, ICONS, GIFT_BOX, GIFT_LID, type IconName } from "./sprites.js";
 import { renderWallpaper, DEVICES, type Device } from "./wallpaper.js";
 import { setupGame } from "./game.js";
+import { setupOtterGame } from "./otterGame.js";
 
 /* =========================================================
    ✏️ แก้ข้อความตรงนี้ได้เลย
@@ -15,6 +16,7 @@ interface Config {
   letter: { to: string; paragraphs: string[]; from: string };
   music: { youtubeId: string; title: string };
   gameGoal: number;
+  otterGameGoal: number;
 }
 
 const CONFIG: Config = {
@@ -38,7 +40,8 @@ const CONFIG: Config = {
   },
   // เพลงจาก YouTube: เปลี่ยนได้โดยใส่ id ของวิดีโอ (ตัวอักษรหลัง v= ในลิงก์)
   music: { youtubeId: "nlR0MkrRklg", title: "Santa Tell Me" },
-  gameGoal: 10, // จำนวนแต้มที่ต้องเก็บในมินิเกม
+  gameGoal: 10,      // เกมแรคคูน: แต้มที่ต้องเก็บ
+  otterGameGoal: 8,  // เกมออตเตอร์: จำนวนปลาที่ต้องเก็บ
 };
 
 /* ---------- helpers ---------- */
@@ -247,7 +250,7 @@ muteBtn.onclick = () => {
 };
 
 /* ---------- การเปลี่ยนฉาก ---------- */
-type SceneId = "s1" | "sGame" | "s2" | "s3" | "s4";
+type SceneId = "s1" | "sGame" | "sGame2" | "s2" | "s3" | "s4";
 const go = (id: SceneId): void => {
   document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("active", s.id === id));
 };
@@ -277,7 +280,24 @@ gift.onclick = () => {
   });
   $("gameHint").textContent = `ลากนิ้วซ้าย-ขวา ช่วยแรคคูนเก็บหัวใจให้ครบ ${CONFIG.gameGoal} แต้ม (ดาวได้ 2 แต้ม)`;
   $("gameGo").onclick = () => { $("gameStart").classList.add("hidden"); game.start(); };
-  $("gameNext").onclick = () => { go("s2"); startDialog(); };
+  $("gameNext").onclick = () => go("sGame2");
+}
+
+// มินิเกมออตเตอร์ → เก็บปลาให้ครบแล้วไปหน้าบทสนทนา
+{
+  const game = setupOtterGame({
+    canvas: $<HTMLCanvasElement>("game2Cv"),
+    scoreEl: $("game2Score"),
+    goal: CONFIG.otterGameGoal,
+    onWin: () => {
+      $("game2Win").classList.remove("hidden");
+      const r = $("game2Cv").getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 3, 24);
+    },
+  });
+  $("game2Hint").textContent = `แตะจอให้ออตเตอร์กระโดดหลบตุ๊กตาหิมะ แล้วเก็บปลาให้ครบ ${CONFIG.otterGameGoal} ตัว`;
+  $("game2Go").onclick = () => { $("game2Start").classList.add("hidden"); game.start(); };
+  $("game2Next").onclick = () => { go("s2"); startDialog(); };
 }
 
 // ฉาก 2 → บทสนทนา
