@@ -11,6 +11,7 @@ interface Config {
   toName: string;
   names: Record<Who, string>;
   dialogue: DialogueLine[];
+  letter: { to: string; paragraphs: string[]; from: string };
 }
 
 const CONFIG: Config = {
@@ -22,6 +23,16 @@ const CONFIG: Config = {
     { who: "raccoon", text: "เขาบอกว่าช่วงที่ได้คุยกับพี่มุก เป็นช่วงที่เขายิ้มบ่อยที่สุดแล้ว" },
     { who: "otter", text: "เขาเลยวาดรูปพี่มุกกับพวกเรามาให้ด้วย เอาไปตั้งเป็นพื้นหลังได้นะ!" },
   ],
+  letter: {
+    to: "ถึง พี่มุก",
+    paragraphs: [
+      "ถึงตอนนี้แล้วพี่มุกยังคงไม่เปลี่ยนใจกลับมาหาเด็ก เด็กเองก็ไม่รู้ว่าจะมีวันไหนมั้ยที่เราจะได้คบกัน เด็กคงจะรอต่อไปเรื่อยๆ บางครั้งการรอของเด็กก็ยิ่งจะทำร้ายตัวของเด็กไปเรื่อยๆเช่นกัน",
+      "ในตอนนี้เด็กก็คงหวังได้แต่เพียงให้พี่มุกกลับมาหาเด็กอย่างเคย หวังให้เราได้รักกันจริงๆ ได้ไปเที่ยวด้วยกันจริงๆ ดั่งที่เด็กหวังไว้",
+      "เด็กไม่เคยมีความสุขเลยนับตั้งแต่วันนั้น วันที่พี่มุกเดินออกจากชีวิตของเด็ก ถึงพี่มุกจะคิดว่าใช่รึป่าวที่เดินออกมาจริงๆ แต่ความจริงคือเด็กมีแค่พี่มุก แต่พี่มุกเลือกที่จะเดินไปกับคนนั้น ซึ่งเด็กก็เข้าใจดีว่าเด็กไม่ดีพอ",
+      "เด็กอยากมีความสุขอีกครั้ง เด็กอยากยิ้ม อยากมีพี่มุกในชีวิตอีกครั้งนึง หวังว่าพี่มุกจะอ่านข้อความนี้นะ เด็กคงจะรออยู่ตรงนี้ไม่ไปไหน",
+    ],
+    from: "เด็ก 🤍",
+  },
 };
 
 /* ---------- helpers ---------- */
@@ -290,6 +301,42 @@ async function showWallpaper(device: Device): Promise<void> {
   wpDownload.download = `christmas-wallpaper-${device}-${w}x${h}.png`;
 }
 wpTabs.forEach((b) => { b.onclick = () => { sfx([784]); void showWallpaper(b.dataset.device as Device); }; });
+$("toLetter").onclick = () => { sfx([659, 784]); go("s4"); };
+
+// ฉาก 4 → จดหมาย
+{
+  // ซองจดหมาย pixel 22x15 พร้อมตราหัวใจ
+  const cv = $<HTMLCanvasElement>("envCv");
+  const c = ctx2d(cv);
+  const W = cv.width, H = cv.height, mid = W / 2;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
+    const flapY = Math.round((x < mid ? x : W - 1 - x) * 0.8); // เส้นทแยงของฝาซอง
+    c.fillStyle = edge || y === flapY ? "#7a4b5c" : y < flapY ? "#ffd3df" : "#ffb3c6";
+    c.fillRect(x, y, 1, 1);
+  }
+  paint(c, ICONS.heart, Math.floor(mid) - 4, 6);
+
+  const L = CONFIG.letter;
+  $("letterTo").textContent = L.to;
+  $("letterFrom").textContent = L.from;
+  const body = $("letterBody");
+  L.paragraphs.forEach((t, i) => {
+    const p = document.createElement("p");
+    p.textContent = t;
+    p.style.animationDelay = 0.6 + i * 0.9 + "s";
+    body.append(p);
+  });
+  $("letterFrom").style.animationDelay = 0.6 + L.paragraphs.length * 0.9 + "s";
+
+  const env = $("envelope");
+  env.onclick = () => {
+    if (env.classList.contains("open")) return;
+    env.classList.add("open");
+    sfx([523, 659, 784]);
+    setTimeout(() => { env.classList.add("hidden"); $("paper").classList.add("show"); }, 700);
+  };
+}
 
 function burst(x: number, y: number, n: number): void {
   const kinds: IconName[] = ["heart", "heart", "star", "snow"];

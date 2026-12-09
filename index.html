@@ -6,7 +6,7 @@
 <title>มีพัสดุพิเศษส่งถึงพี่มุก 🎁</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mali:wght@500;700&family=Itim&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#2a1f36; --cream:#fff8ec; --red:#e63950; --red-d:#8f1d33;
@@ -95,6 +95,22 @@
   .pbtn.gray{background:#8b8aa3;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset -4px -4px 0 #5d5c75}
   .hidden{display:none!important}
 
+  /* จดหมาย */
+  #envelope{display:flex;flex-direction:column;align-items:center;gap:22px;cursor:pointer}
+  #envCv{width:min(66vw,264px);animation:float 2s steps(4) infinite;filter:drop-shadow(0 8px 0 rgba(0,0,0,.3))}
+  #envelope.open #envCv{animation:none;transform:scale(1.15) rotate(-4deg);opacity:0;transition:all .7s steps(6)}
+  @keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}
+  #paper{display:none;width:min(560px,92vw);max-height:calc(100vh - 90px);overflow-y:auto;text-align:left;color:#5b3a46;
+    background:#fffaf3 repeating-linear-gradient(transparent 0 33px,#f3d9e0 33px 34px);background-attachment:local;
+    padding:34px 24px 34px;font-family:'Itim','Mali',sans-serif;
+    box-shadow:0 -6px 0 #7a4b5c,0 6px 0 #7a4b5c,-6px 0 0 #7a4b5c,6px 0 0 #7a4b5c,0 14px 0 rgba(0,0,0,.3)}
+  #paper.show{display:block;animation:rise .7s steps(7) both}
+  @keyframes rise{from{transform:translateY(60px);opacity:0}}
+  #paper h3{font-size:22px;line-height:34px;margin:0;color:#c2456a}
+  #paper p{font-size:clamp(16px,4.3vw,19px);line-height:34px;text-indent:2em;margin:0 0 34px;opacity:0;animation:ink .9s ease forwards}
+  #paper .sign{text-align:right;text-indent:0;color:#c2456a;font-size:20px;margin:0}
+  @keyframes ink{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
   .particle{position:fixed;z-index:30;pointer-events:none;width:28px;animation:fly 1.6s cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes fly{to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:0}}
 
@@ -136,9 +152,22 @@
   <img id="wpImg" class="iphone" alt="วอลเปเปอร์คริสต์มาส">
   <div class="wp-actions">
     <a class="pbtn green" id="wpDownload" href="#">ดาวน์โหลด ⬇</a>
+    <button class="pbtn" id="toLetter">มีจดหมาย ✉</button>
   </div>
 </section>
 
+<!-- ฉาก 4: จดหมาย -->
+<section class="scene" id="s4">
+  <div id="envelope">
+    <canvas id="envCv" width="22" height="15"></canvas>
+    <p class="hint blinky">▶ แตะเพื่อเปิดจดหมาย ◀</p>
+  </div>
+  <article id="paper">
+    <h3 id="letterTo"></h3>
+    <div id="letterBody"></div>
+    <p class="sign" id="letterFrom"></p>
+  </article>
+</section>
 
 <script type="module" src="main.js"></script>
 </body>
