@@ -170,27 +170,8 @@ addEventListener("resize", setupBg);
   }
 }
 
-/* ---------- เสียงเอฟเฟกต์สั้น ๆ (ติ๊ด ๆ ตอนกด/พิมพ์) ---------- */
-let AC: AudioContext | null = null;
 let soundOn = true;
 
-function tone(ac: AudioContext, f: number, t: number, d: number, vol = 0.05): void {
-  const o = ac.createOscillator(), g = ac.createGain();
-  o.type = "square";
-  o.frequency.value = f;
-  g.gain.setValueAtTime(vol, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d * 0.95);
-  o.connect(g).connect(ac.destination);
-  o.start(t); o.stop(t + d);
-}
-function blip(): void {
-  if (AC && soundOn) tone(AC, 880 + Math.random() * 200, AC.currentTime, 0.04, 0.02);
-}
-function sfx(notes: number[]): void {
-  if (!AC || !soundOn) return;
-  const ac = AC;
-  notes.forEach((f, i) => tone(ac, f, ac.currentTime + i * 0.08, 0.12, 0.05));
-}
 /* ---------- เพลงจาก YouTube ---------- */
 interface YTPlayer { playVideo(): void; mute(): void; unMute(): void }
 interface YTStateEvent { data: number }
@@ -264,9 +245,7 @@ $("toName").textContent = CONFIG.toName;
 const gift = $("gift");
 gift.onclick = () => {
   if (gift.classList.contains("open")) return;
-  AC = AC ?? new AudioContext();
   gift.classList.add("open");
-  sfx([523, 659, 784, 1047]);
   startMusic();
   setTimeout(() => $("flash").classList.add("go"), 350);
   setTimeout(() => { go("s2"); startDialog(); }, 650);
@@ -299,7 +278,6 @@ function showLine(): void {
   clearInterval(typeTimer);
   typeTimer = window.setInterval(() => {
     textEl.textContent += chars[i++];
-    if (i % 2) blip();
     if (i >= chars.length) { clearInterval(typeTimer); typing = false; stopTalking(); }
   }, 45);
 }
@@ -314,7 +292,6 @@ $("dialog").onclick = () => {
   dIdx++;
   if (dIdx < CONFIG.dialogue.length) showLine();
   else {
-    sfx([523, 659, 784, 1047, 1319]);
     go("s3");
     burst(innerWidth / 2, innerHeight / 3, 24);
     const isIpad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
@@ -327,13 +304,15 @@ const wpImg = $<HTMLImageElement>("wpImg");
 const wpDownload = $<HTMLAnchorElement>("wpDownload");
 const wpTabs = document.querySelectorAll<HTMLButtonElement>(".wp-tabs button");
 let wpUrl = "";
+let wpReq = 0;
 
 async function showWallpaper(device: Device): Promise<void> {
   wpTabs.forEach((b) => b.classList.toggle("on", b.dataset.device === device));
   wpImg.classList.add("loading");
+  const req = ++wpReq;
   const canvas = renderWallpaper(device);
   const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
-  if (!blob) return;
+  if (!blob || req !== wpReq) return; // มีการกดเลือกขนาดอื่นตามมาแล้ว
   if (wpUrl) URL.revokeObjectURL(wpUrl);
   wpUrl = URL.createObjectURL(blob);
   wpImg.src = wpUrl;
@@ -342,8 +321,8 @@ async function showWallpaper(device: Device): Promise<void> {
   wpDownload.href = wpUrl;
   wpDownload.download = `christmas-wallpaper-${device}-${w}x${h}.png`;
 }
-wpTabs.forEach((b) => { b.onclick = () => { sfx([784]); void showWallpaper(b.dataset.device as Device); }; });
-$("toLetter").onclick = () => { sfx([659, 784]); go("s4"); };
+wpTabs.forEach((b) => { b.onclick = () => { void showWallpaper(b.dataset.device as Device); }; });
+$("toLetter").onclick = () => go("s4");
 
 // ฉาก 4 → จดหมาย
 {
@@ -375,7 +354,6 @@ $("toLetter").onclick = () => { sfx([659, 784]); go("s4"); };
   env.onclick = () => {
     if (env.classList.contains("open")) return;
     env.classList.add("open");
-    sfx([523, 659, 784]);
     setTimeout(() => { env.classList.add("hidden"); $("paper").classList.add("show"); }, 700);
   };
 }
