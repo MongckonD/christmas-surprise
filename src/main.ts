@@ -170,18 +170,9 @@ addEventListener("resize", setupBg);
   }
 }
 
-/* ---------- เสียง chiptune ---------- */
-type Note = "C" | "D" | "E" | "F" | "G";
-const NOTE: Record<Note, number> = { C: 523.25, D: 587.33, E: 659.25, F: 698.46, G: 783.99 };
-const SONG: [Note, number][] = [
-  ["E", 1], ["E", 1], ["E", 2], ["E", 1], ["E", 1], ["E", 2], ["E", 1], ["G", 1], ["C", 1.5], ["D", 0.5], ["E", 4],
-  ["F", 1], ["F", 1], ["F", 1.5], ["F", 0.5], ["F", 1], ["E", 1], ["E", 1], ["E", 0.5], ["E", 0.5], ["E", 1],
-  ["D", 1], ["D", 1], ["E", 1], ["D", 2], ["G", 2],
-];
-
+/* ---------- เสียงเอฟเฟกต์สั้น ๆ (ติ๊ด ๆ ตอนกด/พิมพ์) ---------- */
 let AC: AudioContext | null = null;
 let soundOn = true;
-let musicTimer: number | undefined;
 
 function tone(ac: AudioContext, f: number, t: number, d: number, vol = 0.05): void {
   const o = ac.createOscillator(), g = ac.createGain();
@@ -192,13 +183,6 @@ function tone(ac: AudioContext, f: number, t: number, d: number, vol = 0.05): vo
   o.connect(g).connect(ac.destination);
   o.start(t); o.stop(t + d);
 }
-function playSong(): void {
-  if (!AC || !soundOn) return;
-  const ac = AC, beat = 0.24;
-  let t = ac.currentTime + 0.05;
-  for (const [n, b] of SONG) { tone(ac, NOTE[n], t, b * beat * 0.9, 0.035); t += b * beat; }
-  musicTimer = window.setTimeout(playSong, (t - ac.currentTime) * 1000 + 900);
-}
 function blip(): void {
   if (AC && soundOn) tone(AC, 880 + Math.random() * 200, AC.currentTime, 0.04, 0.02);
 }
@@ -207,7 +191,7 @@ function sfx(notes: number[]): void {
   const ac = AC;
   notes.forEach((f, i) => tone(ac, f, ac.currentTime + i * 0.08, 0.12, 0.05));
 }
-/* ---------- เพลงจาก YouTube (ถ้าโหลดไม่ได้ จะใช้เพลง 8-bit แทน) ---------- */
+/* ---------- เพลงจาก YouTube ---------- */
 interface YTPlayer { playVideo(): void; mute(): void; unMute(): void }
 interface YTStateEvent { data: number }
 declare global {
@@ -217,6 +201,8 @@ declare global {
   }
 }
 let yt: YTPlayer | null = null;
+let ytReady = false;   // ตัวเล่นพร้อมรับคำสั่งแล้ว
+let wantPlay = false;  // แตะกล่องแล้ว รอเล่นเพลง
 let ytPlaying = false;
 const tv = $("tv");
 $("tvTitle").textContent = "♪ " + CONFIG.music.title;
@@ -228,6 +214,11 @@ window.onYouTubeIframeAPIReady = () => {
     height: "113",
     playerVars: { loop: 1, playlist: CONFIG.music.youtubeId, playsinline: 1, rel: 0 },
     events: {
+      onReady: () => {
+        ytReady = true;
+        if (!soundOn) yt?.mute();
+        if (wantPlay) tryPlay();
+      },
       onStateChange: (e: YTStateEvent) => {
         ytPlaying = e.data === 1;
         if (ytPlaying) { tv.classList.remove("ask"); tv.classList.add("mini"); }
@@ -242,22 +233,24 @@ window.onYouTubeIframeAPIReady = () => {
 }
 $("tvToggle").onclick = () => tv.classList.toggle("mini");
 
-function startMusic(): void {
-  if (!yt) { playSong(); return; } // ออฟไลน์/โหลด YouTube ไม่ได้
-  tv.classList.add("on");
-  yt.unMute();
+function tryPlay(): void {
+  if (!yt || !ytReady) return;
+  if (soundOn) yt.unMute();
   yt.playVideo();
+}
+function startMusic(): void {
+  wantPlay = true;
+  tv.classList.add("on");
+  tryPlay(); // ถ้ายังโหลดไม่เสร็จ จะเล่นเองตอน onReady
   // iPhone มักไม่ยอมให้เล่นเอง → โชว์ตัวเล่นให้แตะ ▶ เอง
-  setTimeout(() => { if (!ytPlaying) tv.classList.add("ask"); }, 2500);
+  setTimeout(() => { if (!ytPlaying) tv.classList.add("ask"); }, 3000);
 }
 
 const muteBtn = $<HTMLButtonElement>("mute");
 muteBtn.onclick = () => {
   soundOn = !soundOn;
   muteBtn.textContent = soundOn ? "♪ ON" : "♪ OFF";
-  if (yt) { if (soundOn) yt.unMute(); else yt.mute(); return; }
-  clearTimeout(musicTimer);
-  if (soundOn && AC) playSong();
+  if (yt && ytReady) { if (soundOn) yt.unMute(); else yt.mute(); }
 };
 
 /* ---------- การเปลี่ยนฉาก ---------- */
