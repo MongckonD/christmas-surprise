@@ -11,12 +11,6 @@ interface Config {
   toName: string;
   names: Record<Who, string>;
   dialogue: DialogueLine[];
-  finalMessage: string;
-  question: string;
-  yesLabel: string;
-  yesReply: string;
-  noLabel: string;
-  noReply: string;
 }
 
 const CONFIG: Config = {
@@ -28,12 +22,6 @@ const CONFIG: Config = {
     { who: "raccoon", text: "เขาบอกว่าช่วงที่ได้คุยกับพี่มุก เป็นช่วงที่เขายิ้มบ่อยที่สุดแล้ว" },
     { who: "otter", text: "เขาเลยวาดรูปพี่มุกกับพวกเรามาให้ด้วย เอาไปตั้งเป็นพื้นหลังได้นะ!" },
   ],
-  finalMessage: "ขอให้คริสต์มาสนี้อบอุ่นสำหรับพี่มุกนะครับ 🤍",
-  question: "กลับมาคุยกันอีกได้ไหมครับ?",
-  yesLabel: "ได้สิ",
-  yesReply: "ขอบคุณนะครับพี่มุก ดีใจที่สุดเลย 🤍",
-  noLabel: "ขอคิดก่อนนะ",
-  noReply: "ไม่เป็นไรเลยครับ รอได้เสมอ ขอให้พี่มุกมีความสุขนะ 🤍",
 };
 
 /* ---------- helpers ---------- */
@@ -53,13 +41,10 @@ function iconCanvas(name: IconName, cls?: string): HTMLCanvasElement {
   return cv;
 }
 
-document.querySelectorAll<HTMLCanvasElement>("#raccoon canvas,#raccoon2 canvas")
-  .forEach((cv) => paintRaccoon(ctx2d(cv)));
-document.querySelectorAll<HTMLCanvasElement>("#otter canvas,#otter2 canvas")
-  .forEach((cv) => paintOtter(ctx2d(cv)));
+paintRaccoon(ctx2d($<HTMLCanvasElement>("raccoonCv")));
+paintOtter(ctx2d($<HTMLCanvasElement>("otterCv")));
 paint(ctx2d($<HTMLCanvasElement>("lid")), GIFT_LID);
 paint(ctx2d($<HTMLCanvasElement>("box")), GIFT_BOX);
-paint(ctx2d($<HTMLCanvasElement>("bigheart")), ICONS.heart);
 
 /* ---------- ฉากหลัง pixel: ท้องฟ้า หิมะ ต้นสน ---------- */
 interface Star { x: number; y: number; t: number }
@@ -276,8 +261,9 @@ $("dialog").onclick = () => {
   dIdx++;
   if (dIdx < CONFIG.dialogue.length) showLine();
   else {
-    sfx([659, 784]);
+    sfx([523, 659, 784, 1047, 1319]);
     go("s3");
+    burst(innerWidth / 2, innerHeight / 3, 24);
     const isIpad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
     void showWallpaper(isIpad ? "ipad" : "iphone");
   }
@@ -292,52 +278,18 @@ let wpUrl = "";
 async function showWallpaper(device: Device): Promise<void> {
   wpTabs.forEach((b) => b.classList.toggle("on", b.dataset.device === device));
   wpImg.classList.add("loading");
-  const canvas = await renderWallpaper(device, CONFIG.toName);
+  const canvas = renderWallpaper(device);
   const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
   if (!blob) return;
   if (wpUrl) URL.revokeObjectURL(wpUrl);
   wpUrl = URL.createObjectURL(blob);
   wpImg.src = wpUrl;
   wpImg.className = device;
-  const { w, h, label } = DEVICES[device];
+  const { w, h } = DEVICES[device];
   wpDownload.href = wpUrl;
   wpDownload.download = `christmas-wallpaper-${device}-${w}x${h}.png`;
-  $("wpSize").textContent = `${label} · ${w}×${h}`;
 }
 wpTabs.forEach((b) => { b.onclick = () => { sfx([784]); void showWallpaper(b.dataset.device as Device); }; });
-
-$("toFinal").onclick = () => {
-  go("s4");
-  sfx([523, 659, 784, 1047, 1319]);
-  burst(innerWidth / 2, innerHeight / 3, 24);
-};
-
-// ฉาก 4 → คำถาม (ทั้งสองคำตอบได้รับการเคารพ)
-$("finalMsg").textContent = CONFIG.finalMessage;
-const question = $("question");
-question.textContent = CONFIG.question;
-const yesBtn = $<HTMLButtonElement>("yesBtn");
-const noBtn = $<HTMLButtonElement>("noBtn");
-yesBtn.textContent = CONFIG.yesLabel;
-noBtn.textContent = CONFIG.noLabel;
-
-function answer(reply: string): void {
-  const row = document.querySelector("#ask .row");
-  if (row) row.innerHTML = "";
-  question.textContent = reply;
-}
-yesBtn.onclick = () => {
-  answer(CONFIG.yesReply);
-  sfx([784, 988, 1175, 1568]);
-  for (let i = 0; i < 4; i++) {
-    setTimeout(() => burst(Math.random() * innerWidth, Math.random() * innerHeight * 0.6 + 60, 14), i * 300);
-  }
-};
-noBtn.onclick = () => {
-  answer(CONFIG.noReply);
-  sfx([659, 784]);
-  burst(innerWidth / 2, innerHeight / 2, 8);
-};
 
 function burst(x: number, y: number, n: number): void {
   const kinds: IconName[] = ["heart", "heart", "star", "snow"];

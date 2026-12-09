@@ -84,10 +84,8 @@
   #wpImg.iphone{aspect-ratio:1290/2796}
   #wpImg.ipad{aspect-ratio:1/1}
   #wpImg.loading{opacity:.4}
-  .wp-size{font-family:'Press Start 2P';font-size:10px;opacity:.8}
   .wp-actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
   a.pbtn{text-decoration:none;display:inline-block}
-  .wp-tip{font-size:14px;line-height:1.5;max-width:420px;opacity:.9;background:rgba(42,31,54,.6);padding:6px 12px}
 
   /* ปุ่ม */
   .pbtn{white-space:nowrap;font-family:'Mali';font-weight:700;font-size:18px;color:#fff;background:var(--red);border:0;padding:10px 22px;cursor:pointer;
@@ -95,20 +93,7 @@
   .pbtn:active{transform:translateY(4px)}
   .pbtn.green{background:var(--green);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset -4px -4px 0 #24583f,0 10px 0 rgba(0,0,0,.3)}
   .pbtn.gray{background:#8b8aa3;box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset -4px -4px 0 #5d5c75}
-  #noBtn{transition:left .15s steps(3),top .15s steps(3)}
   .hidden{display:none!important}
-
-  /* ฉากสุดท้าย */
-  .title{font-family:'Press Start 2P';font-size:clamp(22px,6.5vw,46px);line-height:1.4;color:var(--gold);
-    text-shadow:4px 4px 0 var(--red),8px 8px 0 var(--ink);animation:bob 1.4s steps(1) infinite}
-  #s4 .stage{--w:min(24vw,130px);gap:0;position:relative}
-  #s4 .bigheart{width:min(14vw,70px);margin:0 4px 60px;animation:beat .8s steps(2) infinite}
-  @keyframes beat{50%{transform:scale(1.2)}}
-  .msg{font-size:clamp(16px,4vw,20px);line-height:1.7;max-width:560px;text-shadow:2px 2px 0 var(--ink)}
-  .msg,.ask{background:rgba(42,31,54,.72);padding:10px 18px}
-  .ask{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:18px}
-  .ask p{font-weight:700;font-size:clamp(18px,4.6vw,24px);text-shadow:3px 3px 0 var(--ink)}
-  .ask .row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
 
   .particle{position:fixed;z-index:30;pointer-events:none;width:28px;animation:fly 1.6s cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes fly{to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:0}}
@@ -135,8 +120,8 @@
 <!-- ฉาก 2: แรคคูน + ออตเตอร์ คุยกัน -->
 <section class="scene" id="s2">
   <div class="stage">
-    <div class="char" id="raccoon"><canvas width="26" height="28"></canvas></div>
-    <div class="char" id="otter"><canvas width="26" height="28"></canvas></div>
+    <div class="char" id="raccoon"><canvas id="raccoonCv" width="26" height="28"></canvas></div>
+    <div class="char" id="otter"><canvas id="otterCv" width="26" height="28"></canvas></div>
   </div>
   <div class="dialog" id="dialog"><div class="who" id="who"></div><p class="text" id="text"></p><span class="next">▼</span></div>
 </section>
@@ -149,28 +134,11 @@
     <button data-device="ipad">iPad</button>
   </div>
   <img id="wpImg" class="iphone" alt="วอลเปเปอร์คริสต์มาส">
-  <p class="wp-size" id="wpSize"></p>
-  <p class="wp-tip">กดค้างที่รูป → "บันทึกลงในรูปภาพ"<br>แล้วไปตั้งเป็นพื้นหลังในแอปรูปภาพได้เลย</p>
   <div class="wp-actions">
     <a class="pbtn green" id="wpDownload" href="#">ดาวน์โหลด ⬇</a>
-    <button class="pbtn" id="toFinal">ไปต่อ ▶</button>
   </div>
 </section>
 
-<!-- ฉาก 4: Merry Christmas -->
-<section class="scene" id="s4">
-  <div class="title">MERRY<br>CHRISTMAS</div>
-  <div class="stage">
-    <div class="char bob" id="raccoon2"><canvas width="26" height="28"></canvas></div>
-    <canvas class="bigheart" id="bigheart" width="7" height="6"></canvas>
-    <div class="char bob" id="otter2"><canvas width="26" height="28"></canvas></div>
-  </div>
-  <p class="msg" id="finalMsg"></p>
-  <div class="ask" id="ask">
-    <p id="question"></p>
-    <div class="row"><button class="pbtn green" id="yesBtn">ไปสิ!</button><button class="pbtn gray" id="noBtn">ไม่ไป</button></div>
-  </div>
-</section>
 
 <script type="module" src="main.js"></script>
 </body>

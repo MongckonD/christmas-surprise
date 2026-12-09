@@ -44,7 +44,7 @@ function xmasTree(c: CanvasRenderingContext2D, cx: number, base: number, h: numb
   paint(c, ICONS.star, cx - 3, base - h - 3);
 }
 
-export async function renderWallpaper(device: Device, name: string): Promise<HTMLCanvasElement> {
+export function renderWallpaper(device: Device): HTMLCanvasElement {
   const { w, h, px } = DEVICES[device];
   const lw = Math.round(w / px), lh = Math.round(h / px);
   const low = document.createElement("canvas");
@@ -106,23 +106,5 @@ export async function renderWallpaper(device: Device, name: string): Promise<HTM
   const o = ctx2d(out);
   o.imageSmoothingEnabled = false;
   o.drawImage(low, 0, 0, w, h);
-
-  // ข้อความ
-  const titleSize = Math.round(Math.min(w, h * 0.6) * 0.055);
-  const nameSize = Math.round(titleSize * 1.15);
-  await Promise.all([
-    document.fonts.load(`${titleSize}px "Press Start 2P"`),
-    document.fonts.load(`700 ${nameSize}px Mali`),
-  ]);
-  const textY = (groundY - 66 - 12) * px;
-  o.textAlign = "center";
-  const shadowed = (text: string, font: string, y: number, fill: string) => {
-    o.font = font;
-    const d = Math.max(4, Math.round(px * 0.8));
-    o.fillStyle = "#ffffff"; o.fillText(text, w / 2 + d, y + d);
-    o.fillStyle = fill; o.fillText(text, w / 2, y);
-  };
-  shadowed("MERRY CHRISTMAS", `${titleSize}px "Press Start 2P"`, textY - nameSize * 1.6, "#e35d82");
-  shadowed(`♡ ${name} ♡`, `700 ${nameSize}px Mali, sans-serif`, textY, "#c2456a");
   return out;
 }
