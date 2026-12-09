@@ -111,6 +111,20 @@
   #paper .sign{text-align:right;text-indent:0;color:#c2456a;font-size:20px;margin:0}
   @keyframes ink{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+  /* ตัวเล่นเพลง YouTube แบบทีวีจิ๋ว */
+  #tv{position:fixed;left:14px;bottom:14px;z-index:45;background:#2a1f36;padding:4px;visibility:hidden;
+    box-shadow:0 -4px 0 #fff8ec,0 4px 0 #fff8ec,-4px 0 0 #fff8ec,4px 0 0 #fff8ec,0 10px 0 rgba(0,0,0,.3)}
+  #tv.on{visibility:visible}
+  .tv-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 6px}
+  .tv-bar span{font-family:'Press Start 2P';font-size:9px;color:#ffd166;white-space:nowrap}
+  .tv-bar button{border:0;background:#ff8fab;color:#fff;font-size:12px;width:22px;height:18px;cursor:pointer;line-height:1}
+  .tv-screen{width:200px;height:113px;overflow:hidden}
+  #tv.mini .tv-screen{height:0}
+  #tv.mini .tv-bar{padding-bottom:2px}
+  #tv.mini .tv-bar button{transform:rotate(180deg)}
+  .tv-hint{display:none;font-size:13px;color:#fff;padding:6px 4px 2px;text-align:center}
+  #tv.ask .tv-hint{display:block;animation:blink 1s steps(1) infinite}
+
   .particle{position:fixed;z-index:30;pointer-events:none;width:28px;animation:fly 1.6s cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes fly{to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:0}}
 
@@ -124,6 +138,11 @@
 <div class="lights" id="lights"></div>
 <div class="flash" id="flash"></div>
 <button id="mute" title="เปิด/ปิดเสียง">♪ ON</button>
+<div id="tv">
+  <div class="tv-bar"><span id="tvTitle"></span><button id="tvToggle" title="ย่อ/ขยาย">▾</button></div>
+  <div class="tv-screen"><div id="ytPlayer"></div></div>
+  <p class="tv-hint">แตะ ▶ เพื่อเปิดเพลง</p>
+</div>
 
 <!-- ฉาก 1: กล่องของขวัญ -->
 <section class="scene active" id="s1">

@@ -12,6 +12,7 @@ interface Config {
   names: Record<Who, string>;
   dialogue: DialogueLine[];
   letter: { to: string; paragraphs: string[]; from: string };
+  music: { youtubeId: string; title: string };
 }
 
 const CONFIG: Config = {
@@ -31,8 +32,10 @@ const CONFIG: Config = {
       "เด็กไม่เคยมีความสุขเลยนับตั้งแต่วันนั้น วันที่พี่มุกเดินออกจากชีวิตของเด็ก ถึงพี่มุกจะคิดว่าใช่รึป่าวที่เดินออกมาจริงๆ แต่ความจริงคือเด็กมีแค่พี่มุก แต่พี่มุกเลือกที่จะเดินไปกับคนนั้น ซึ่งเด็กก็เข้าใจดีว่าเด็กไม่ดีพอ",
       "เด็กอยากมีความสุขอีกครั้ง เด็กอยากยิ้ม อยากมีพี่มุกในชีวิตอีกครั้งนึง หวังว่าพี่มุกจะอ่านข้อความนี้นะ เด็กคงจะรออยู่ตรงนี้ไม่ไปไหน",
     ],
-    from: "เด็ก 🤍",
+    from: "เด็ก",
   },
+  // เพลงจาก YouTube: เปลี่ยนได้โดยใส่ id ของวิดีโอ (ตัวอักษรหลัง v= ในลิงก์)
+  music: { youtubeId: "nlR0MkrRklg", title: "Santa Tell Me" },
 };
 
 /* ---------- helpers ---------- */
@@ -204,10 +207,55 @@ function sfx(notes: number[]): void {
   const ac = AC;
   notes.forEach((f, i) => tone(ac, f, ac.currentTime + i * 0.08, 0.12, 0.05));
 }
+/* ---------- เพลงจาก YouTube (ถ้าโหลดไม่ได้ จะใช้เพลง 8-bit แทน) ---------- */
+interface YTPlayer { playVideo(): void; mute(): void; unMute(): void }
+interface YTStateEvent { data: number }
+declare global {
+  interface Window {
+    YT?: { Player: new (el: string, opts: object) => YTPlayer };
+    onYouTubeIframeAPIReady?: () => void;
+  }
+}
+let yt: YTPlayer | null = null;
+let ytPlaying = false;
+const tv = $("tv");
+$("tvTitle").textContent = "♪ " + CONFIG.music.title;
+window.onYouTubeIframeAPIReady = () => {
+  if (!window.YT) return;
+  yt = new window.YT.Player("ytPlayer", {
+    videoId: CONFIG.music.youtubeId,
+    width: "200",
+    height: "113",
+    playerVars: { loop: 1, playlist: CONFIG.music.youtubeId, playsinline: 1, rel: 0 },
+    events: {
+      onStateChange: (e: YTStateEvent) => {
+        ytPlaying = e.data === 1;
+        if (ytPlaying) { tv.classList.remove("ask"); tv.classList.add("mini"); }
+      },
+    },
+  });
+};
+{
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  document.head.append(s);
+}
+$("tvToggle").onclick = () => tv.classList.toggle("mini");
+
+function startMusic(): void {
+  if (!yt) { playSong(); return; } // ออฟไลน์/โหลด YouTube ไม่ได้
+  tv.classList.add("on");
+  yt.unMute();
+  yt.playVideo();
+  // iPhone มักไม่ยอมให้เล่นเอง → โชว์ตัวเล่นให้แตะ ▶ เอง
+  setTimeout(() => { if (!ytPlaying) tv.classList.add("ask"); }, 2500);
+}
+
 const muteBtn = $<HTMLButtonElement>("mute");
 muteBtn.onclick = () => {
   soundOn = !soundOn;
   muteBtn.textContent = soundOn ? "♪ ON" : "♪ OFF";
+  if (yt) { if (soundOn) yt.unMute(); else yt.mute(); return; }
   clearTimeout(musicTimer);
   if (soundOn && AC) playSong();
 };
@@ -226,8 +274,9 @@ gift.onclick = () => {
   AC = AC ?? new AudioContext();
   gift.classList.add("open");
   sfx([523, 659, 784, 1047]);
+  startMusic();
   setTimeout(() => $("flash").classList.add("go"), 350);
-  setTimeout(() => { go("s2"); startDialog(); playSong(); }, 650);
+  setTimeout(() => { go("s2"); startDialog(); }, 650);
 };
 
 // ฉาก 2 → บทสนทนา
