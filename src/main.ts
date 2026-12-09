@@ -1,16 +1,16 @@
+import { ctx2d, paint, paintOtter, paintRaccoon, ICONS, GIFT_BOX, GIFT_LID, type IconName } from "./sprites.js";
+import { renderWallpaper, DEVICES, type Device } from "./wallpaper.js";
+
 /* =========================================================
    ✏️ แก้ข้อความตรงนี้ได้เลย
    ========================================================= */
 type Who = "raccoon" | "otter";
-type IconName = "heart" | "star" | "snow";
 
 interface DialogueLine { who: Who; text: string }
-interface Card { icon: IconName; title: string; text: string }
 interface Config {
   toName: string;
   names: Record<Who, string>;
   dialogue: DialogueLine[];
-  cards: Card[];
   finalMessage: string;
   question: string;
   yesLabel: string;
@@ -26,12 +26,7 @@ const CONFIG: Config = {
     { who: "raccoon", text: "สวัสดีครับพี่มุก! เราสองตัวเดินฝ่าหิมะมาส่งของขวัญชิ้นนี้ให้เลยนะ 🎄" },
     { who: "otter", text: "มีคนคนนึงฝากมาบอกว่า... ช่วงนี้เขาคิดถึงพี่มุกมากเลย" },
     { who: "raccoon", text: "เขาบอกว่าช่วงที่ได้คุยกับพี่มุก เป็นช่วงที่เขายิ้มบ่อยที่สุดแล้ว" },
-    { who: "otter", text: "เขาเลยฝากเรื่องที่อยากบอกมาด้วย ลองเปิดดูนะ" },
-  ],
-  cards: [
-    { icon: "heart", title: "ตอนที่ได้คุยกัน", text: "ข้อความของพี่มุกทำให้วันธรรมดากลายเป็นวันที่ดีได้เสมอ" },
-    { icon: "star", title: "สิ่งที่คิดถึง", text: "คิดถึงเรื่องเล็ก ๆ ที่เราคุยกันจนดึก แล้วหัวเราะกับเรื่องไร้สาระ" },
-    { icon: "snow", title: "คริสต์มาสนี้", text: "ไม่ว่าพี่มุกจะตอบว่าอะไร ขอให้พี่มุกมีความสุขมาก ๆ นะครับ" },
+    { who: "otter", text: "เขาเลยวาดรูปพี่มุกกับพวกเรามาให้ด้วย เอาไปตั้งเป็นพื้นหลังได้นะ!" },
   ],
   finalMessage: "ขอให้คริสต์มาสนี้อบอุ่นสำหรับพี่มุกนะครับ 🤍",
   question: "กลับมาคุยกันอีกได้ไหมครับ?",
@@ -47,75 +42,7 @@ function $<T extends HTMLElement = HTMLElement>(id: string): T {
   if (!el) throw new Error(`#${id} not found`);
   return el as T;
 }
-function ctx2d(cv: HTMLCanvasElement): CanvasRenderingContext2D {
-  const c = cv.getContext("2d");
-  if (!c) throw new Error("canvas 2d not supported");
-  return c;
-}
 
-/* ---------- Pixel art ---------- */
-type Sprite = string[];
-
-const PAL: Record<string, string> = {
-  k: "#2a1f36", w: "#ffffff", h: "#e0384f", e: "#1d1626", n: "#1d1626", p: "#f59ab0",
-  g: "#bdb8d6", l: "#f6f2ff", d: "#77729a", // แรคคูน
-  b: "#8a5a3c", c: "#f6e6cf", D: "#5a3826", // ออตเตอร์
-  r: "#e63950", R: "#b8243f", y: "#ffd166", s: "#cfe3ff",
-};
-
-/** ครึ่งซ้าย 10 คอลัมน์ → สะท้อนเป็น sprite เต็ม 20 คอลัมน์ */
-const mirror = (half: Sprite): Sprite =>
-  half.map((row) => {
-    const r = row.padEnd(10, ".").slice(0, 10);
-    return r + [...r].reverse().join("");
-  });
-
-function paint(ctx: CanvasRenderingContext2D, rows: Sprite, ox = 0, oy = 0): void {
-  rows.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      const col = PAL[ch];
-      if (col) { ctx.fillStyle = col; ctx.fillRect(ox + x, oy + y, 1, 1); }
-    }),
-  );
-}
-
-const RACCOON: Sprite = mirror([
-  ".........w", "........kh", ".......khh", "......khhh", ".kk..khhhh",
-  "kgdkwwwwww", "kgdgwwwwww", ".kgggggggg", "kggllllggg", "kgddddddgg",
-  "kgddweddgl", "kgddeeddll", "kgpgddllll", "kgglllllln", ".kgllllkll",
-  ".kglllllkk", "..kkgggggg", ".kggggllll",".kgggllrrl",
-  "kgggddrrrr", "kgggddrrrr", "kggllllrrr", "kgllllllrr",
-  "kglllllllr", ".kglllllll", ".kgggggggg", "..kddkkkkk", "..kkkk....",
-]);
-const RACCOON_TAIL: Sprite = ["...kk.", "..kddk", ".kgggk", ".kdddk", "kgggk.", "kdddk.", "kggk..", ".kk..."];
-
-const OTTER: Sprite = mirror([
-  ".........w", "........kh", ".......khh", "......khhh", ".....khhhh",
-  "..kkwwwwww", ".kbkwwwwww", ".kbbbbbbbb", "kbbbbbbbbb", "kbbbbbbbbb",
-  "kbbwebbbbb", "kbbeebbbbb", "kbpbbbcccc", "kbbcccccnn", "kbbcckcccc",
-  ".kbcccckpp", "..kbcccccc", "..kbbccccc", ".kbbDDcccc", "kbbbDDcccc",
-  "kbbbbccccc", "kbbbcccccc", "kbbbcccccc", ".kbbcccccc", ".kbbbccccc",
-  "..kDDkbbbb", "..kDDkkkkk", "..kkk.....",
-]);
-const OTTER_TAIL: Sprite = ["....kk", "...kbk", "...kbk", "..kbbk", ".kbbk.", "kbbk..", "kbk...", ".k...."];
-
-const ICONS: Record<IconName, Sprite> = {
-  heart: [".kk.kk.", "krrkrrk", "krrrrrk", ".krrrk.", "..krk..", "...k..."],
-  star: ["...y...", "...y...", "yyyyyyy", ".yyyyy.", "..yyy..", ".yy.yy.", "y.....y"],
-  snow: ["s..s..s", ".s.s.s.", "..sss..", "sssssss", "..sss..", ".s.s.s.", "s..s..s"],
-};
-
-// กล่องของขวัญ 16 คอลัมน์ (ครึ่งละ 8)
-const mirror8 = (half: Sprite): Sprite => half.map((r) => r + [...r].reverse().join(""));
-const GIFT_LID: Sprite = mirror8([".kkk....", "kyyyk.kk", "kyyyykyy", ".kkyyyyy", "kkkkkkyy", "krrrrryy", "krrrrryy", "kkkkkkkk"]);
-const GIFT_BOX: Sprite = mirror8([".kRRRRyy", ".kRRRRyy", ".kRRRRyy", ".kRRRRyy", ".kRRRRyy", ".kkkkkkk"]);
-
-function drawChar(canvas: HTMLCanvasElement, body: Sprite, tail: Sprite, tx: number, ty: number): void {
-  const c = ctx2d(canvas);
-  c.clearRect(0, 0, canvas.width, canvas.height);
-  paint(c, tail, tx, ty);
-  paint(c, body);
-}
 function iconCanvas(name: IconName, cls?: string): HTMLCanvasElement {
   const rows = ICONS[name];
   const cv = document.createElement("canvas");
@@ -127,9 +54,9 @@ function iconCanvas(name: IconName, cls?: string): HTMLCanvasElement {
 }
 
 document.querySelectorAll<HTMLCanvasElement>("#raccoon canvas,#raccoon2 canvas")
-  .forEach((cv) => drawChar(cv, RACCOON, RACCOON_TAIL, 18, 17));
+  .forEach((cv) => paintRaccoon(ctx2d(cv)));
 document.querySelectorAll<HTMLCanvasElement>("#otter canvas,#otter2 canvas")
-  .forEach((cv) => drawChar(cv, OTTER, OTTER_TAIL, 18, 19));
+  .forEach((cv) => paintOtter(ctx2d(cv)));
 paint(ctx2d($<HTMLCanvasElement>("lid")), GIFT_LID);
 paint(ctx2d($<HTMLCanvasElement>("box")), GIFT_BOX);
 paint(ctx2d($<HTMLCanvasElement>("bigheart")), ICONS.heart);
@@ -348,31 +275,38 @@ $("dialog").onclick = () => {
   }
   dIdx++;
   if (dIdx < CONFIG.dialogue.length) showLine();
-  else { sfx([659, 784]); go("s3"); }
+  else {
+    sfx([659, 784]);
+    go("s3");
+    const isIpad = /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    void showWallpaper(isIpad ? "ipad" : "iphone");
+  }
 };
 
-// ฉาก 3 → การ์ด
-const cardsEl = $("cards");
-const toFinal = $<HTMLButtonElement>("toFinal");
-let flipped = 0;
-for (const cd of CONFIG.cards) {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<div class="inner"><div class="face front"><b>?</b></div><div class="face back"></div></div>`;
-  const back = card.querySelector(".back") as HTMLElement;
-  back.append(iconCanvas(cd.icon));
-  const h3 = document.createElement("h3"); h3.textContent = cd.title;
-  const p = document.createElement("p"); p.textContent = cd.text;
-  back.append(h3, p);
-  card.onclick = () => {
-    if (card.classList.contains("flip")) return;
-    card.classList.add("flip");
-    sfx([784, 988]);
-    if (++flipped === CONFIG.cards.length) toFinal.classList.remove("hidden");
-  };
-  cardsEl.append(card);
+// ฉาก 3 → วอลเปเปอร์ให้ดาวน์โหลด
+const wpImg = $<HTMLImageElement>("wpImg");
+const wpDownload = $<HTMLAnchorElement>("wpDownload");
+const wpTabs = document.querySelectorAll<HTMLButtonElement>(".wp-tabs button");
+let wpUrl = "";
+
+async function showWallpaper(device: Device): Promise<void> {
+  wpTabs.forEach((b) => b.classList.toggle("on", b.dataset.device === device));
+  wpImg.classList.add("loading");
+  const canvas = await renderWallpaper(device, CONFIG.toName);
+  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
+  if (!blob) return;
+  if (wpUrl) URL.revokeObjectURL(wpUrl);
+  wpUrl = URL.createObjectURL(blob);
+  wpImg.src = wpUrl;
+  wpImg.className = device;
+  const { w, h, label } = DEVICES[device];
+  wpDownload.href = wpUrl;
+  wpDownload.download = `christmas-wallpaper-${device}-${w}x${h}.png`;
+  $("wpSize").textContent = `${label} · ${w}×${h}`;
 }
-toFinal.onclick = () => {
+wpTabs.forEach((b) => { b.onclick = () => { sfx([784]); void showWallpaper(b.dataset.device as Device); }; });
+
+$("toFinal").onclick = () => {
   go("s4");
   sfx([523, 659, 784, 1047, 1319]);
   burst(innerWidth / 2, innerHeight / 3, 24);

@@ -72,21 +72,22 @@
   .dialog .text{font-size:clamp(17px,4.2vw,20px);line-height:1.6;min-height:64px}
   .dialog .next{position:absolute;right:16px;bottom:8px;font-size:14px;animation:blink .8s steps(1) infinite}
 
-  /* การ์ด */
-  .cards{display:flex;flex-wrap:wrap;gap:22px;justify-content:center;max-width:760px}
-  .card{width:min(210px,40vw);height:min(250px,52vw);perspective:800px;cursor:pointer}
-  .card .inner{position:relative;width:100%;height:100%;transition:transform .6s steps(8);transform-style:preserve-3d}
-  .card.flip .inner{transform:rotateY(180deg)}
-  .card .face{position:absolute;inset:0;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;gap:10px;padding:14px;
-    box-shadow:0 -5px 0 var(--ink),0 5px 0 var(--ink),-5px 0 0 var(--ink),5px 0 0 var(--ink),0 12px 0 rgba(0,0,0,.3)}
-  .card .front{background:repeating-linear-gradient(45deg,var(--red) 0 14px,#f2f2f2 14px 28px)}
-  .card .front b{font-family:'Press Start 2P';font-size:28px;color:var(--ink);background:var(--cream);padding:12px 14px;
+  /* วอลเปเปอร์ */
+  #s3{gap:12px;overflow-y:auto;justify-content:safe center;padding-top:48px}
+  .wp-tabs{display:flex;gap:14px}
+  .wp-tabs button{font-family:'Press Start 2P';font-size:11px;padding:9px 12px;border:0;cursor:pointer;background:var(--cream);color:var(--ink);
     box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink)}
-  .card .back{background:var(--cream);color:var(--ink);transform:rotateY(180deg)}
-  .card .back canvas{width:42px}
-  .card .back h3{font-size:clamp(15px,3.6vw,18px)}
-  .card .back p{font-size:clamp(13px,3.2vw,15px);line-height:1.5}
+  .wp-tabs button.on{background:#ff8fab;color:#fff}
+  #wpImg{display:block;max-height:min(44vh,560px);max-width:86vw;object-fit:contain;background:#ffe6ee;
+    box-shadow:0 -6px 0 var(--ink),0 6px 0 var(--ink),-6px 0 0 var(--ink),6px 0 0 var(--ink),0 14px 0 rgba(0,0,0,.3);
+    transition:opacity .2s;-webkit-touch-callout:default;user-select:auto}
+  #wpImg.iphone{aspect-ratio:1290/2796}
+  #wpImg.ipad{aspect-ratio:1/1}
+  #wpImg.loading{opacity:.4}
+  .wp-size{font-family:'Press Start 2P';font-size:10px;opacity:.8}
+  .wp-actions{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  a.pbtn{text-decoration:none;display:inline-block}
+  .wp-tip{font-size:14px;line-height:1.5;max-width:420px;opacity:.9;background:rgba(42,31,54,.6);padding:6px 12px}
 
   /* ปุ่ม */
   .pbtn{white-space:nowrap;font-family:'Mali';font-weight:700;font-size:18px;color:#fff;background:var(--red);border:0;padding:10px 22px;cursor:pointer;
@@ -140,12 +141,20 @@
   <div class="dialog" id="dialog"><div class="who" id="who"></div><p class="text" id="text"></p><span class="next">▼</span></div>
 </section>
 
-<!-- ฉาก 3: การ์ดความในใจ -->
+<!-- ฉาก 3: วอลเปเปอร์ให้ดาวน์โหลด -->
 <section class="scene" id="s3">
-  <h2>เรื่องที่อยากบอก</h2>
-  <p class="hint">แตะการ์ดเพื่อเปิดทีละใบ</p>
-  <div class="cards" id="cards"></div>
-  <button class="pbtn hidden" id="toFinal">ไปต่อ ▶</button>
+  <h2>ของขวัญอีกชิ้น 🎁</h2>
+  <div class="wp-tabs">
+    <button data-device="iphone">iPhone</button>
+    <button data-device="ipad">iPad</button>
+  </div>
+  <img id="wpImg" class="iphone" alt="วอลเปเปอร์คริสต์มาส">
+  <p class="wp-size" id="wpSize"></p>
+  <p class="wp-tip">กดค้างที่รูป → "บันทึกลงในรูปภาพ"<br>แล้วไปตั้งเป็นพื้นหลังในแอปรูปภาพได้เลย</p>
+  <div class="wp-actions">
+    <a class="pbtn green" id="wpDownload" href="#">ดาวน์โหลด ⬇</a>
+    <button class="pbtn" id="toFinal">ไปต่อ ▶</button>
+  </div>
 </section>
 
 <!-- ฉาก 4: Merry Christmas -->
@@ -163,6 +172,6 @@
   </div>
 </section>
 
-<script src="main.js" defer></script>
+<script type="module" src="main.js"></script>
 </body>
 </html>
