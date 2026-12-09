@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "Pixel art Christmas surprise with a raccoon and an otter",
   "scripts": {
-    "build": "tsc && node -e \"require('fs').copyFileSync('index.html','dist/index.html')\"",
+    "build": "node scripts/build.mjs",
     "watch": "tsc --watch"
   },
   "devDependencies": {
