@@ -1,5 +1,6 @@
 import { ctx2d, paint, paintOtter, paintRaccoon, ICONS, GIFT_BOX, GIFT_LID, type IconName } from "./sprites.js";
 import { renderWallpaper, DEVICES, type Device } from "./wallpaper.js";
+import { setupGame } from "./game.js";
 
 /* =========================================================
    ✏️ แก้ข้อความตรงนี้ได้เลย
@@ -13,6 +14,7 @@ interface Config {
   dialogue: DialogueLine[];
   letter: { to: string; paragraphs: string[]; from: string };
   music: { youtubeId: string; title: string };
+  gameGoal: number;
 }
 
 const CONFIG: Config = {
@@ -36,6 +38,7 @@ const CONFIG: Config = {
   },
   // เพลงจาก YouTube: เปลี่ยนได้โดยใส่ id ของวิดีโอ (ตัวอักษรหลัง v= ในลิงก์)
   music: { youtubeId: "nlR0MkrRklg", title: "Santa Tell Me" },
+  gameGoal: 10, // จำนวนแต้มที่ต้องเก็บในมินิเกม
 };
 
 /* ---------- helpers ---------- */
@@ -244,7 +247,7 @@ muteBtn.onclick = () => {
 };
 
 /* ---------- การเปลี่ยนฉาก ---------- */
-type SceneId = "s1" | "s2" | "s3" | "s4";
+type SceneId = "s1" | "sGame" | "s2" | "s3" | "s4";
 const go = (id: SceneId): void => {
   document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("active", s.id === id));
 };
@@ -257,8 +260,25 @@ gift.onclick = () => {
   gift.classList.add("open");
   startMusic();
   setTimeout(() => $("flash").classList.add("go"), 350);
-  setTimeout(() => { go("s2"); startDialog(); }, 650);
+  setTimeout(() => go("sGame"), 650);
 };
+
+// มินิเกม → เก็บหัวใจให้ครบแล้วไปหน้าบทสนทนา
+{
+  const game = setupGame({
+    canvas: $<HTMLCanvasElement>("gameCv"),
+    scoreEl: $("gameScore"),
+    goal: CONFIG.gameGoal,
+    onWin: () => {
+      $("gameWin").classList.remove("hidden");
+      const r = $("gameCv").getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 3, 24);
+    },
+  });
+  $("gameHint").textContent = `ลากนิ้วซ้าย-ขวา ช่วยแรคคูนเก็บหัวใจให้ครบ ${CONFIG.gameGoal} แต้ม (ดาวได้ 2 แต้ม)`;
+  $("gameGo").onclick = () => { $("gameStart").classList.add("hidden"); game.start(); };
+  $("gameNext").onclick = () => { go("s2"); startDialog(); };
+}
 
 // ฉาก 2 → บทสนทนา
 const R = $("raccoon"), O = $("otter");
