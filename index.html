@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>มีพัสดุพิเศษส่งถึงเธอ 🎁</title>
+<title>มีพัสดุพิเศษส่งถึงพี่มุก 🎁</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Mali:wght@500;700&display=swap" rel="stylesheet">
@@ -89,7 +89,7 @@
   .card .back p{font-size:clamp(13px,3.2vw,15px);line-height:1.5}
 
   /* ปุ่ม */
-  .pbtn{font-family:'Mali';font-weight:700;font-size:18px;color:#fff;background:var(--red);border:0;padding:10px 22px;cursor:pointer;
+  .pbtn{white-space:nowrap;font-family:'Mali';font-weight:700;font-size:18px;color:#fff;background:var(--red);border:0;padding:10px 22px;cursor:pointer;
     box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset -4px -4px 0 var(--red-d),0 10px 0 rgba(0,0,0,.3)}
   .pbtn:active{transform:translateY(4px)}
   .pbtn.green{background:var(--green);box-shadow:0 -4px 0 var(--ink),0 4px 0 var(--ink),-4px 0 0 var(--ink),4px 0 0 var(--ink),inset -4px -4px 0 #24583f,0 10px 0 rgba(0,0,0,.3)}
@@ -107,7 +107,7 @@
   .msg,.ask{background:rgba(42,31,54,.72);padding:10px 18px}
   .ask{display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:18px}
   .ask p{font-weight:700;font-size:clamp(18px,4.6vw,24px);text-shadow:3px 3px 0 var(--ink)}
-  .ask .row{display:flex;gap:26px}
+  .ask .row{display:flex;gap:20px;flex-wrap:wrap;justify-content:center}
 
   .particle{position:fixed;z-index:30;pointer-events:none;width:28px;animation:fly 1.6s cubic-bezier(.2,.6,.4,1) forwards}
   @keyframes fly{to{transform:translate(var(--tx),var(--ty)) rotate(var(--r));opacity:0}}
@@ -163,248 +163,6 @@
   </div>
 </section>
 
-<script>
-/* =========================================================
-   ✏️ แก้ข้อความตรงนี้ได้เลย
-   ========================================================= */
-const CONFIG = {
-  toName: "เธอ",                       // ชื่อคนที่เราจะเซอร์ไพรส์
-  names: { raccoon: "แรคคูน", otter: "ออตเตอร์" },
-  dialogue: [
-    { who: "raccoon", text: "เย้! ในที่สุดก็ได้ออกมาจากกล่องสักที 🎄" },
-    { who: "otter",   text: "สวัสดีน้า~ เราสองตัวเป็นตัวแทนพิเศษที่ถูกส่งมาหาเธอ" },
-    { who: "raccoon", text: "มีคนคนนึงฝากความรู้สึกมาด้วยนะ เขาบอกว่า... ขอบคุณที่คุยกันทุกวันเลย" },
-    { who: "otter",   text: "แล้วเขายังมีเรื่องอยากบอกอีกเยอะเลย ไปเปิดดูกันเถอะ!" },
-  ],
-  cards: [
-    { icon: "heart", title: "วันแรกที่คุยกัน", text: "จำได้ว่าตอนนั้นตื่นเต้นมาก พิมพ์แล้วลบอยู่หลายรอบเลย" },
-    { icon: "star",  title: "สิ่งที่ชอบ",       text: "ชอบตอนที่เธอหัวเราะ แล้วส่งสติ๊กเกอร์แปลก ๆ มา" },
-    { icon: "snow",  title: "คริสต์มาสนี้",      text: "ขอให้เธอได้พักผ่อน มีความสุข และยิ้มเยอะ ๆ นะ" },
-  ],
-  finalMessage: "ขอให้คริสต์มาสปีนี้อบอุ่นเหมือนกอดของแรคคูนกับออตเตอร์ 🤍",
-  question: "ไปดูไฟคริสต์มาสด้วยกันไหม?",
-  yesReply: "เย้! นัดกันแล้วนะ ห้ามเบี้ยว 💕",
-};
-
-/* ---------- Pixel art ---------- */
-const PAL = {
-  k:'#2a1f36', w:'#ffffff', h:'#e0384f', e:'#1d1626', n:'#1d1626', p:'#f59ab0',
-  g:'#bdb8d6', l:'#f6f2ff', d:'#77729a',          // แรคคูน
-  b:'#8a5a3c', c:'#f6e6cf', D:'#5a3826',          // ออตเตอร์
-  r:'#e63950', R:'#b8243f', y:'#ffd166', s:'#cfe3ff'
-};
-const mirror = half => half.map(r => { r = r.padEnd(10,'.').slice(0,10); return r + [...r].reverse().join(''); });
-function paint(ctx, rows, ox=0, oy=0){
-  rows.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(PAL[ch]){ ctx.fillStyle=PAL[ch]; ctx.fillRect(ox+x,oy+y,1,1);} }));
-}
-
-const RACCOON = mirror([
-  ".........w","........kh",".......khh","......khhh",".kk..khhhh",
-  "kgdkwwwwww","kgdgwwwwww",".kgggggggg","kggllllggg","kgddddddgg",
-  "kgddweddgl","kgddeeddll","kgpgddllll","kgglllllln",".kgllllkll",
-  ".kglllllkk","..kkgggggg",".kgggg"+"llll",".kgggl"+"lrrl",
-  "kgggdd"+"rrrr","kgggdd"+"rrrr","kgglll"+"lrrr","kgllll"+"llrr",
-  "kgllll"+"lllr",".kglll"+"llll",".kgggg"+"gggg","..kddk"+"kkkk","..kkkk"+"...."
-]);
-const RACCOON_TAIL = ["...kk.","..kddk",".kgggk",".kdddk","kgggk.","kdddk.","kggk..",".kk..."];
-
-const OTTER = mirror([
-  ".........w","........kh",".......khh","......khhh",".....khhhh",
-  "..kkwwwwww",".kbkwwwwww",".kbbbbbbbb","kbbbbbbbbb","kbbbbbbbbb",
-  "kbbwebbbbb","kbbeebbbbb","kbpbbbcccc","kbbcccccnn","kbbcckcccc",
-  ".kbcccckpp","..kbcccccc","..kbbccccc",".kbbDDcccc","kbbbDDcccc",
-  "kbbbbccccc","kbbbcccccc","kbbbcccccc",".kbbcccccc",".kbbbccccc",
-  "..kDDkbbbb","..kDDkkkkk","..kkk....."
-]);
-const OTTER_TAIL = ["....kk","...kbk","...kbk","..kbbk",".kbbk.","kbbk..","kbk...",".k...."];
-
-const ICONS = {
-  heart:[".kk.kk.","krrkrrk","krrrrrk",".krrrk.","..krk..","...k..."],
-  star: ["...y...","...y...","yyyyyyy",".yyyyy.","..yyy..",".yy.yy.","y.....y"],
-  snow: ["s..s..s",".s.s.s.","..sss..","sssssss","..sss..",".s.s.s.","s..s..s"],
-};
-const GIFT_LID = mirror([".kkk",  "kyyyk.kk","kyyyykyy",".kkyyyyy","kkkkkkyy","krrrrryy","krrrrryy","kkkkkkkk"].map(r=>r.padEnd(8,'.').slice(0,8)+'..').map(r=>'..'+r.slice(0,8)));
-const GIFT_BOX = mirror([".kRRRRyy",".kRRRRyy",".kRRRRyy",".kRRRRyy",".kRRRRyy",".kkkkkkk"].map(r=>'..'+r));
-
-function drawChar(canvas, body, tail, tx, ty){
-  const c = canvas.getContext('2d'); c.clearRect(0,0,26,28);
-  paint(c, tail, tx, ty); paint(c, body, 0, 0);
-}
-function iconCanvas(name, cls){
-  const rows = ICONS[name], cv = document.createElement('canvas');
-  cv.width = rows[0].length; cv.height = rows.length; if(cls) cv.className = cls;
-  paint(cv.getContext('2d'), rows); return cv;
-}
-
-// วาด sprite ทั้งหมด
-document.querySelectorAll('#raccoon canvas,#raccoon2 canvas').forEach(cv=>drawChar(cv,RACCOON,RACCOON_TAIL,18,17));
-document.querySelectorAll('#otter canvas,#otter2 canvas').forEach(cv=>drawChar(cv,OTTER,OTTER_TAIL,18,19));
-// กล่องของขวัญ (ตัด 2 คอลัมน์ขอบออกให้พอดี 16px)
-(()=>{
-  const lid=document.getElementById('lid').getContext('2d'), box=document.getElementById('box').getContext('2d');
-  paint(lid, GIFT_LID.map(r=>r.slice(2,18))); paint(box, GIFT_BOX.map(r=>r.slice(2,18)));
-})();
-paint(document.getElementById('bigheart').getContext('2d'), ICONS.heart);
-
-/* ---------- ฉากหลัง pixel: ท้องฟ้า หิมะ ต้นสน ---------- */
-const bg=document.getElementById('bg'), bx=bg.getContext('2d'); const P=4;
-let W,H,stat,stars=[],flakes=[];
-function tree(s,x,base,h){
-  const tier=Math.ceil(h/3);
-  for(let r=0;r<h;r++){
-    const w=Math.floor((r%tier)*0.9)+1+Math.floor(r/tier);
-    s.fillStyle = r%tier===0 ? '#e8f0ff' : (r%tier===1?'#3b6e5e':'#2d5a4f');
-    s.fillRect(x-w,base-h+r,w*2+1,1);
-  }
-  s.fillStyle='#5b3a2e'; s.fillRect(x,base,1,2);
-}
-function setupBg(){
-  W=Math.ceil(innerWidth/P); H=Math.ceil(innerHeight/P); bg.width=W; bg.height=H;
-  stat=document.createElement('canvas'); stat.width=W; stat.height=H; const s=stat.getContext('2d');
-  const bands=['#121838','#19214a','#222b5c','#2d3470','#3b3f82','#4d4b92','#625898'];
-  const skyH=H*0.75, bh=skyH/bands.length;
-  bands.forEach((col,i)=>{ s.fillStyle=col; s.fillRect(0,Math.floor(i*bh),W,Math.ceil(bh)+1); });
-  for(let i=1;i<bands.length;i++){ // dither ระหว่างแถบสี
-    const y=Math.floor(i*bh); s.fillStyle=bands[i];
-    for(let x=0;x<W;x+=2){ s.fillRect(x,y-1,1,1); s.fillRect(x+1,y-2,1,1);} }
-  s.fillStyle=bands.at(-1); s.fillRect(0,skyH,W,H);
-  // พระจันทร์
-  const mx=Math.floor(W*0.82), my=Math.floor(H*0.16), mr=Math.max(6,Math.floor(Math.min(W,H)*0.06));
-  for(let dy=-mr;dy<=mr;dy++)for(let dx=-mr;dx<=mr;dx++){
-    if(dx*dx+dy*dy<=mr*mr){ s.fillStyle=(dx+dy>mr*0.6)?'#e9dcb6':'#fff4d6'; s.fillRect(mx+dx,my+dy,1,1);} }
-  s.fillStyle='#e9dcb6'; s.fillRect(mx-2,my-2,2,2); s.fillRect(mx+2,my+1,1,1);
-  // เนินหิมะไกล + ต้นสน
-  const far=x=>Math.floor(H*0.74+Math.sin(x*0.045)*4+Math.sin(x*0.13)*2);
-  s.fillStyle='#b9c4e6'; for(let x=0;x<W;x++) s.fillRect(x,far(x),1,H);
-  for(let x=6;x<W;x+=Math.floor(9+((x*7)%11))) tree(s,x,far(x)+1,10+(x%7));
-  const near=x=>Math.floor(H*0.86+Math.sin(x*0.03+2)*3+Math.sin(x*0.11)*1.5);
-  s.fillStyle='#e6edff'; for(let x=0;x<W;x++) s.fillRect(x,near(x),1,H);
-  s.fillStyle='#ffffff'; for(let x=0;x<W;x++) s.fillRect(x,near(x),1,1);
-  for(let x=3;x<W;x+=Math.floor(24+((x*13)%19))) tree(s,x,near(x)+2,16+(x%9));
-  stars=Array.from({length:Math.floor(W*H/160)},()=>({x:Math.random()*W|0,y:Math.random()*H*0.6|0,t:Math.random()*6}));
-  flakes=Array.from({length:Math.floor(W/2.5)},()=>({x:Math.random()*W,y:Math.random()*H,v:.15+Math.random()*.35,o:Math.random()*6,z:Math.random()<.2?2:1}));
-}
-let tick=0;
-function loop(){
-  tick+=1; bx.drawImage(stat,0,0);
-  stars.forEach(st=>{ const a=(Math.sin(tick*0.04+st.t)+1)/2; if(a>.35){ bx.fillStyle=a>.85?'#fff':'#aab3e8'; bx.fillRect(st.x,st.y,1,1);} });
-  bx.fillStyle='#fff';
-  flakes.forEach(f=>{ f.y+=f.v*f.z; f.x+=Math.sin(tick*0.02+f.o)*0.15; if(f.y>H){f.y=-2;f.x=Math.random()*W}
-    bx.fillRect(Math.round(f.x),Math.round(f.y),f.z,f.z); });
-  requestAnimationFrame(loop);
-}
-setupBg(); loop(); addEventListener('resize',setupBg);
-
-// ไฟประดับ
-(()=>{ const cols=['#ff4d6d','#ffd166','#4fd1a5','#6ec8ff']; const el=document.getElementById('lights');
-  const n=Math.max(8,Math.floor(innerWidth/48));
-  for(let i=0;i<n;i++){ const b=document.createElement('i'); b.style.setProperty('--c',cols[i%4]); b.style.setProperty('--d',(i%2)*0.6+'s'); el.appendChild(b);} })();
-
-/* ---------- เสียง chiptune ---------- */
-let AC=null, soundOn=true, musicTimer=null;
-const NOTE={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};
-const SONG=[['E',1],['E',1],['E',2],['E',1],['E',1],['E',2],['E',1],['G',1],['C',1.5],['D',.5],['E',4],
-            ['F',1],['F',1],['F',1.5],['F',.5],['F',1],['E',1],['E',1],['E',.5],['E',.5],['E',1],['D',1],['D',1],['E',1],['D',2],['G',2]];
-function tone(f,t,d,vol=.05,type='square'){
-  const o=AC.createOscillator(), g=AC.createGain(); o.type=type; o.frequency.value=f;
-  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+d*.95);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d);
-}
-function playSong(){
-  if(!AC||!soundOn) return; const beat=.24; let t=AC.currentTime+.05;
-  SONG.forEach(([n,b])=>{ tone(NOTE[n],t,b*beat*.9,.035); t+=b*beat; });
-  musicTimer=setTimeout(playSong,(t-AC.currentTime)*1000+900);
-}
-function blip(){ if(AC&&soundOn) tone(880+Math.random()*200,AC.currentTime,.04,.02); }
-function sfx(notes){ if(!AC||!soundOn) return; notes.forEach((f,i)=>tone(f,AC.currentTime+i*.08,.12,.05)); }
-document.getElementById('mute').onclick=e=>{
-  soundOn=!soundOn; e.target.textContent=soundOn?'♪ ON':'♪ OFF';
-  clearTimeout(musicTimer); if(soundOn&&AC) playSong();
-};
-
-/* ---------- การเปลี่ยนฉาก ---------- */
-const go=id=>{ document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('active',s.id===id)); };
-document.getElementById('toName').textContent=CONFIG.toName;
-
-// ฉาก 1 → เปิดกล่อง
-const gift=document.getElementById('gift');
-gift.onclick=()=>{
-  if(gift.classList.contains('open')) return;
-  AC = AC || new (window.AudioContext||window.webkitAudioContext)();
-  gift.classList.add('open'); sfx([523,659,784,1047]);
-  setTimeout(()=>{ document.getElementById('flash').classList.add('go'); },350);
-  setTimeout(()=>{ go('s2'); startDialog(); playSong(); },650);
-};
-
-// ฉาก 2 → บทสนทนา
-const R=document.getElementById('raccoon'), O=document.getElementById('otter');
-const whoEl=document.getElementById('who'), textEl=document.getElementById('text');
-let dIdx=0, typing=false, typeTimer;
-function startDialog(){
-  [R,O].forEach(c=>{ c.classList.add('pop'); setTimeout(()=>{c.classList.remove('pop');c.classList.add('bob')},900); });
-  setTimeout(showLine,900);
-}
-function showLine(){
-  const L=CONFIG.dialogue[dIdx];
-  whoEl.textContent=CONFIG.names[L.who]; whoEl.className='who '+L.who;
-  R.classList.toggle('talk',L.who==='raccoon'); O.classList.toggle('talk',L.who==='otter');
-  textEl.textContent=''; typing=true; const ch=[...L.text]; let i=0;
-  clearInterval(typeTimer);
-  typeTimer=setInterval(()=>{ textEl.textContent+=ch[i++]; if(i%2) blip();
-    if(i>=ch.length){ clearInterval(typeTimer); typing=false; R.classList.remove('talk'); O.classList.remove('talk'); } },45);
-}
-document.getElementById('dialog').onclick=()=>{
-  if(typing){ clearInterval(typeTimer); textEl.textContent=CONFIG.dialogue[dIdx].text; typing=false;
-    R.classList.remove('talk'); O.classList.remove('talk'); return; }
-  dIdx++;
-  if(dIdx<CONFIG.dialogue.length) showLine(); else { sfx([659,784]); go('s3'); }
-};
-
-// ฉาก 3 → การ์ด
-const cardsEl=document.getElementById('cards'); let flipped=0;
-CONFIG.cards.forEach(cd=>{
-  const card=document.createElement('div'); card.className='card';
-  card.innerHTML=`<div class="inner"><div class="face front"><b>?</b></div><div class="face back"></div></div>`;
-  const back=card.querySelector('.back'); back.append(iconCanvas(cd.icon));
-  back.insertAdjacentHTML('beforeend',`<h3>${cd.title}</h3><p>${cd.text}</p>`);
-  card.onclick=()=>{ if(card.classList.contains('flip')) return; card.classList.add('flip'); sfx([784,988]);
-    if(++flipped===CONFIG.cards.length) document.getElementById('toFinal').classList.remove('hidden'); };
-  cardsEl.append(card);
-});
-document.getElementById('toFinal').onclick=()=>{ go('s4'); sfx([523,659,784,1047,1319]); burst(innerWidth/2,innerHeight/3,24); };
-
-// ฉาก 4 → คำถาม + ปุ่มหนี
-document.getElementById('finalMsg').textContent=CONFIG.finalMessage;
-document.getElementById('question').textContent=CONFIG.question;
-const noBtn=document.getElementById('noBtn'); let dodges=0;
-const noTexts=['ไม่ไป','แน่ใจหรอ?','คิดใหม่น้า','กดไม่ได้หรอก 😝','ไม่มีทางเลือกนี้ 🙅'];
-function dodge(e){
-  e.preventDefault(); dodges++;
-  noBtn.textContent=noTexts[Math.min(dodges,noTexts.length-1)];
-  noBtn.style.position='fixed';
-  noBtn.style.left=(20+Math.random()*(innerWidth-180))+'px';
-  noBtn.style.top=(80+Math.random()*(innerHeight-160))+'px';
-  blip();
-}
-noBtn.addEventListener('pointerenter',dodge); noBtn.addEventListener('pointerdown',dodge);
-document.getElementById('yesBtn').onclick=e=>{
-  noBtn.classList.add('hidden');
-  document.querySelector('#ask .row').innerHTML='';
-  document.getElementById('question').textContent=CONFIG.yesReply;
-  sfx([784,988,1175,1568]);
-  for(let i=0;i<4;i++) setTimeout(()=>burst(Math.random()*innerWidth,Math.random()*innerHeight*.6+60,14),i*300);
-};
-
-function burst(x,y,n){
-  const kinds=['heart','heart','star','snow'];
-  for(let i=0;i<n;i++){
-    const p=iconCanvas(kinds[i%kinds.length],'particle'); const a=Math.random()*Math.PI*2, d=80+Math.random()*180;
-    p.style.left=x+'px'; p.style.top=y+'px';
-    p.style.setProperty('--tx',Math.cos(a)*d+'px'); p.style.setProperty('--ty',Math.sin(a)*d+60+'px');
-    p.style.setProperty('--r',(Math.random()*360-180)+'deg');
-    document.body.append(p); setTimeout(()=>p.remove(),1700);
-  }
-}
-</script>
+<script src="main.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,13 @@
+{
+  "name": "christmas-surprise",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pixel art Christmas surprise with a raccoon and an otter",
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').copyFileSync('index.html','dist/index.html')\"",
+    "watch": "tsc --watch"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
