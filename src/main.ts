@@ -39,7 +39,7 @@ const CONFIG: Config = {
     from: "เด็ก",
   },
   // เพลงจาก YouTube: เปลี่ยนได้โดยใส่ id ของวิดีโอ (ตัวอักษรหลัง v= ในลิงก์)
-  music: { youtubeId: "wNnBpozN390", title: "Christmas Piano" },
+  music: { youtubeId: "cL4uhaQ58Rk", title: "Lost Stars" },
   gameGoal: 10,      // เกมแรคคูน: แต้มที่ต้องเก็บ
   otterGameGoal: 8,  // เกมออตเตอร์: จำนวนปลาที่ต้องเก็บ
 };
