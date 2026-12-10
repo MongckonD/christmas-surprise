@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "christmas-surprise",
+  "compatibility_date": "2026-12-07",
+  // อัปโหลดเฉพาะเว็บที่ build แล้ว (npm run build → dist)
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    { "pattern": "heyrockydev.com", "custom_domain": true }
+  ]
+}

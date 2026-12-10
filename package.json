@@ -5,9 +5,13 @@
   "description": "Pixel art Christmas surprise with a raccoon and an otter",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "watch": "tsc --watch"
+    "deploy": "npm run build && wrangler deploy",
+    "watch": "tsc --watch",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
   },
   "devDependencies": {
-    "typescript": "^5.9.0"
+    "typescript": "^5.9.0",
+    "wrangler": "^4.172.1"
   }
 }
