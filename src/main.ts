@@ -367,9 +367,26 @@ async function showWallpaper(device: Device): Promise<void> {
   wpImg.src = wpUrl;
   wpImg.className = device;
   const { w, h } = DEVICES[device];
+  const name = `christmas-wallpaper-${device}-${w}x${h}.png`;
   wpDownload.href = wpUrl;
-  wpDownload.download = `christmas-wallpaper-${device}-${w}x${h}.png`;
+  wpDownload.download = name;
+  wpFile = new File([blob], name, { type: "image/png" });
 }
+
+// บันทึกรูป: บน iPhone/iPad เปิดเมนูแชร์ (มี "บันทึกภาพ" ลงแอปรูปภาพ)
+// ถ้าเครื่องไม่รองรับการแชร์ไฟล์ (เช่นคอม) ก็ดาวน์โหลดไฟล์ตามปกติ
+let wpFile: File | null = null;
+wpDownload.onclick = (e) => {
+  const data = wpFile ? { files: [wpFile] } : null;
+  if (!data || !navigator.canShare?.(data)) return; // ปล่อยให้ลิงก์ดาวน์โหลดทำงาน
+  e.preventDefault();
+  navigator.share(data).catch((err: unknown) => {
+    // ผู้ใช้กดยกเลิกเมนูแชร์ = ไม่ต้องทำอะไร, error อื่นค่อยดาวน์โหลดแทน
+    if (err instanceof DOMException && err.name === "AbortError") return;
+    const a = document.createElement("a");
+    a.href = wpUrl; a.download = wpDownload.download; a.click();
+  });
+};
 wpTabs.forEach((b) => { b.onclick = () => { void showWallpaper(b.dataset.device as Device); }; });
 $("toLetter").onclick = () => go("s4");
 
